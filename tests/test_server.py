@@ -209,3 +209,13 @@ def test_config_requires_token(monkeypatch):
     monkeypatch.setenv("MCP_AUTH_TOKEN", TOKEN)
     monkeypatch.setenv("PROTECTED_STACKS", "a, b")
     assert Settings.from_env().protected_stacks == {"a", "b"}
+
+
+def test_access_log_redacts_secret_path():
+    import logging
+
+    from dockhand_mcp.__main__ import RedactSecretPath
+
+    record = logging.LogRecord("uvicorn.access", 20, "", 0, '%s - "%s %s HTTP/%s" %d', ("ip", "POST", f"/mcp/{TOKEN}", "1.1", 200), None)
+    RedactSecretPath().filter(record)
+    assert record.getMessage() == 'ip - "POST /mcp/*** HTTP/1.1" 200'

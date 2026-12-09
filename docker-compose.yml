@@ -1,0 +1,13 @@
+# Exemple de stack. L'image est construite par GitHub Actions à chaque commit sur main.
+# Le connecteur doit être exposé en HTTPS (reverse proxy) pour que claude.ai puisse le joindre.
+services:
+  dockhand-mcp:
+    image: ghcr.io/jhenninot/dockhand-mcp:latest
+    pull_policy: always
+    container_name: dockhand-mcp
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      - "3020:8000"
+    volumes:
+      - /opt/appdata/dockhand-mcp:/data   # sauvegardes des compose / .env (uid 10001)

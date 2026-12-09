@@ -33,7 +33,15 @@ class FakeDockhand:
                 return httpx.Response(
                     200,
                     json=[
-                        {"name": "web", "status": "running", "containers": [{"name": "web-1", "state": "running", "image": "nginx"}]},
+                        {
+                            "name": "web",
+                            "status": "running",
+                            "containers": ["abc"],
+                            "containerDetails": [
+                                {"name": "web-1", "state": "running", "image": "nginx",
+                                 "ports": [{"publicPort": 80, "privatePort": 8080}, {"publicPort": 80, "privatePort": 8080}]}
+                            ],
+                        },
                         {"name": "npm", "status": "running", "containers": []},
                     ],
                 )
@@ -106,6 +114,7 @@ async def test_list_stacks_merges_stats(dockhand, settings):
     web = next(s for s in stacks if s["name"] == "web")
     assert web["cpu_percent"] == 1.23 and web["memory_mb"] == 100.0
     assert web["containers"][0]["name"] == "web-1"
+    assert web["containers"][0]["ports"] == ["80->8080"]
 
 
 async def test_get_env_masks_secrets(dockhand, settings):

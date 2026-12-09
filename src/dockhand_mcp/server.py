@@ -123,15 +123,19 @@ def _container_summary(c: dict[str, Any]) -> dict[str, Any]:
         "status": c.get("status"),
         "health": c.get("health"),
         "ports": ports,
+        "restart_count": c.get("restartCount") or None,
+        "update_available": c.get("updateAvailable") or None,
     }
     return {k: v for k, v in out.items() if v not in (None, "", [])}
 
 
 def _stack_summary(s: dict[str, Any], stats: dict[str, Any] | None) -> dict[str, Any]:
-    containers = s.get("containers") if isinstance(s.get("containers"), list) else []
+    containers = s.get("containerDetails") or s.get("containers") or []
     out: dict[str, Any] = {
         "name": s.get("name"),
         "status": s.get("status") or s.get("state"),
+        "health": s.get("health"),
+        "updates_available": s.get("updateCount") or None,
         "source": s.get("sourceType") or s.get("source") or s.get("type"),
         "containers": [_container_summary(c) for c in containers if isinstance(c, dict)],
     }
